@@ -31,10 +31,12 @@ FORCE INSTALL ducklake FROM core_nightly;
 
 DuckLake databases can be attached using the  [`ATTACH`](https://duckdb.org/docs/stable/sql/statements/attach.html) syntax, after which tables can be created, modified and queried using standard SQL.
 
-Below is a short usage example that stores the metadata in a DuckDB database file called `metadata.ducklake`, and the data in Parquet files in the `file_path` directory:
+This example stores metadata in `metadata.ducklake` and writes Parquet files to `file_path/`. Small inserts use
+[data inlining](https://ducklake.select/docs/stable/duckdb/advanced_features/data_inlining) by default.
+Set `DATA_INLINING_ROW_LIMIT 0` on this attach so that the two example rows are written to a Parquet file.
 
 ```sql
-ATTACH 'ducklake:metadata.ducklake' AS my_ducklake (DATA_PATH 'file_path/');
+ATTACH 'ducklake:metadata.ducklake' AS my_ducklake (DATA_PATH 'file_path/', DATA_INLINING_ROW_LIMIT 0);
 USE my_ducklake;
 CREATE TABLE my_ducklake.my_table(id INTEGER, val VARCHAR);
 INSERT INTO my_ducklake.my_table VALUES (1, 'Hello'), (2, 'World');
